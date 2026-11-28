@@ -156,6 +156,8 @@ td{overflow-wrap:anywhere}
 .lavori .card{background:var(--tint);border-top:4px solid var(--navy)}
 .lavori .card h3{color:var(--navy);font-size:16px}
 
+.fondo-stampa{display:flex;flex-direction:column;align-items:center;gap:6px;margin:26px 0 0}.fondo-stampa .tbtn{background:var(--gold);color:var(--navy);border-color:var(--gold);font-size:16px;padding:12px 26px}.fondo-stampa small{color:var(--muted);font-size:12px}
+@media print{.fondo-stampa{display:none}}
 footer{text-align:center;color:var(--muted);font-size:13px;margin-top:26px}
 
 /* versione giocatore: nasconde la parte amministrativa */
@@ -390,6 +392,7 @@ function render(){
     <div class="card debole"><h3>Da migliorare</h3>${lista(S.sintesi.deboli)}</div></div>
     <div class="lavori">${Object.entries(S.sintesi.lavori).map(([k,v])=>`<div class="card"><h3>Lavoro ${k.toLowerCase()}</h3>${lista(v)}</div>`).join("")}</div></section>`;
 
+  h+=`<div class="fondo-stampa"><button class="tbtn" onclick="stampaA4()">Stampa / Salva PDF</button><small>Versione da stampare in 2 pagine A4</small></div>`;
   h+=`<footer>A.S.D. Sport &amp; Services · ${esc(S.scuola)} ${esc(S.stagione)} · www.sportandservicespadel.it</footer>`;
   document.getElementById("app").innerHTML=h;
   document.title=`Scheda ${nome}`;
