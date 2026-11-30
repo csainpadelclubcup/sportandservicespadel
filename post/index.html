@@ -29,12 +29,13 @@ function disegna(post){
     (x.ok ? "✅ APPROVATO (tocca per togliere)" : "APPROVA") + '</button></div>').join("");
 }
 function carica(q){
-  return fetch(API + "?json=1" + (q || "")).then(r => r.json());
+  return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(q || {}) }).then(r => r.json());
 }
 function app(n){
   const b = document.getElementById("b" + n), si = b.className !== "si";
   b.disabled = true; b.textContent = "…";
-  carica("&riga=" + n + "&v=" + (si ? 1 : 0)).then(() => {
+  carica({ riga: n, v: si ? 1 : 0 }).then(() => {
     b.disabled = false; b.className = si ? "si" : "no";
     b.textContent = si ? "✅ APPROVATO (tocca per togliere)" : "APPROVA";
   }).catch(() => { b.disabled = false; b.textContent = "Errore, riprova"; });
