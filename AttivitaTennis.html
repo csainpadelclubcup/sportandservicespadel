@@ -234,13 +234,19 @@ fieldset.fs legend{font-weight:600;font-size:15px;padding:0;margin:0 0 6px}
 </div>
 <div id="si-login" hidden>
 <div class="mods" role="tablist" aria-label="Scegli il modulo">
-<button type="button" role="tab" data-m="lezione" onclick="scegli(&quot;lezione&quot;)">1. Lezione privata</button><button type="button" role="tab" data-m="corso" onclick="scegli(&quot;corso&quot;)">2. Corso</button><button type="button" role="tab" data-m="allenamento" onclick="scegli(&quot;allenamento&quot;)">3. Allenamento</button><button type="button" role="tab" data-m="partita" onclick="scegli(&quot;partita&quot;)">4. Partita</button><button type="button" role="tab" data-m="torneo" onclick="scegli(&quot;torneo&quot;)">5. Torneo</button>
+<button type="button" role="tab" data-m="lezione" onclick="scegli(&quot;lezione&quot;)">1. Lezione privata</button><button type="button" role="tab" data-m="corso" onclick="scegli(&quot;corso&quot;)">2. Corso</button><button type="button" role="tab" data-m="allenamento" onclick="scegli(&quot;allenamento&quot;)">3. Allenamento</button><button type="button" role="tab" data-m="partita" onclick="scegli(&quot;partita&quot;)">4. Partita</button><button type="button" role="tab" data-m="torneo" onclick="scegli(&quot;torneo&quot;)">5. Torneo</button><button type="button" role="tab" data-m="scheda" onclick="scegli(&quot;scheda&quot;)">6. Scheda tecnica</button>
 </div>
 <form id="f" class="box" onsubmit="return invia(event)" novalidate>
 <h2 class="h2x" id="titolo">Lezione privata</h2>
 <p id="descr" style="margin:0 0 16px;color:#3F5168"></p>
 <div class="avviso" id="avviso"></div>
 
+<div data-solo="scheda">
+<fieldset class="fs fld"><legend>Cosa vuoi richiedere *</legend><div class="opt"><label><input type="radio" name="schopt" value="Solo scheda tecnica" checked> Solo scheda tecnica</label><label><input type="radio" name="schopt" value="Scheda tecnica con lezione e riprese video"> Scheda tecnica con lezione e riprese video</label><label><input type="radio" name="schopt" value="Scheda tecnica con lezione privata"> Scheda tecnica con lezione privata</label></div></fieldset>
+<fieldset class="fs fld"><legend>Quante schede *</legend><div class="opt"><label><input type="radio" name="schn" value="1" checked> 1 scheda</label><label><input type="radio" name="schn" value="3"> Pacchetto 3 schede</label><label><input type="radio" name="schn" value="6"> Pacchetto 6 schede</label><label><input type="radio" name="schn" value="12"> Pacchetto 12 schede</label></div></fieldset>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:14px 18px;border-radius:14px;background:#F3F6F9;margin:0 0 18px"><span id="sch-desc" style="font-weight:600;color:#3F5168"></span><span id="sch-prezzo" style="font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:28px;background:#D4F04A;color:#0B2545;border-radius:10px;padding:2px 14px"></span></div>
+<p class="small" style="margin:-8px 0 16px">I pacchetti si pagano in anticipo e si possono usare entro due anni dalla data del pagamento. <a href="moduli/Listino_Prezzi_Scheda_Tecnica_2026_2027.html">Listino prezzi</a></p>
+</div>
 <div data-solo="lezione">
 <fieldset class="fs fld"><legend>Formula *</legend><div class="opt"><label><input type="radio" name="formula" value="Singola" required checked> Singola</label><label><input type="radio" name="formula" value="In due"> In due</label><label><input type="radio" name="formula" value="In tre"> In tre</label></div></fieldset>
 <label class="fld" id="w-altri" hidden>Nome e cognome degli altri partecipanti *<input id="altri" type="text" autocomplete="off"></label>
@@ -331,7 +337,7 @@ fieldset.fs legend{font-weight:600;font-size:15px;padding:0;margin:0 0 6px}
 </div>
 </section>
 <script>
-var SPORT='tennis', NOME_SPORT='Tennis', MODS={"lezione": ["Lezione privata", "Richiesta di una lezione con il maestro: da solo (singola), in due o in tre. Scegli la formula, il giorno e l’orario che preferisci."], "corso": ["Corso", "Sei già iscritto? Entro domenica alle 12 segnala i giorni che preferisci per la settimana dopo: se non segnali nulla resta il tuo giorno fisso. Vuoi iscriverti? Indica il corso e da quando vorresti iniziare."], "allenamento": ["Allenamento", "Richiesta di una sessione di allenamento per migliorare colpi, gioco e condizione, da solo o con altri giocatori."], "partita": ["Partita", "Richiesta di una partita: dicci quando, con chi e se ti mancano giocatori, la organizziamo noi."], "torneo": ["Torneo", "Richiesta di partecipazione a un torneo: dicci se sei solo o hai già un compagno, se preferisci un Rodeo (tutto in una giornata) o un torneo normale e in che periodo vuoi giocare."]}, MOD='lezione';
+var SPORT='tennis', NOME_SPORT='Tennis', MODS={"scheda": ["Scheda tecnica", "Richiesta della scheda tecnica: solo la scheda, oppure con lezione e riprese video, oppure con lezione privata. Con la lezione scegli anche giorno e orario."], "lezione": ["Lezione privata", "Richiesta di una lezione con il maestro: da solo (singola), in due o in tre. Scegli la formula, il giorno e l’orario che preferisci."], "corso": ["Corso", "Sei già iscritto? Entro domenica alle 12 segnala i giorni che preferisci per la settimana dopo: se non segnali nulla resta il tuo giorno fisso. Vuoi iscriverti? Indica il corso e da quando vorresti iniziare."], "allenamento": ["Allenamento", "Richiesta di una sessione di allenamento per migliorare colpi, gioco e condizione, da solo o con altri giocatori."], "partita": ["Partita", "Richiesta di una partita: dicci quando, con chi e se ti mancano giocatori, la organizziamo noi."], "torneo": ["Torneo", "Richiesta di partecipazione a un torneo: dicci se sei solo o hai già un compagno, se preferisci un Rodeo (tutto in una giornata) o un torneo normale e in che periodo vuoi giocare."]}, MOD='lezione';
 function $(i){return document.getElementById(i)}
 function v(i){return ($(i).value||'').trim()}
 function rv(n){var e=document.querySelector('input[name="'+n+'"]:checked');return e?e.value:''}
@@ -357,15 +363,35 @@ function scegli(k){MOD=k;document.querySelectorAll('.mods button').forEach(funct
   var w=finestra();['giorno','giorno2','tdal','tal','rd1','rd2','rd3'].forEach(function(i){$(i).min=w[0];$(i).max=w[1];if($(i).value&&($(i).value<w[0]||$(i).value>w[1]))$(i).value=''});
   $('w-quando').hidden=(k==='torneo'||k==='corso');
   $('avviso').innerHTML=(k==='torneo'?'Tornei: indica quando vuoi giocare, entro i prossimi 6 mesi. La conferma arriva sempre via WhatsApp o SMS.':(k==='corso'?'Le richieste per i corsi si inviano entro domenica sera per la settimana dopo. La conferma arriva sempre via WhatsApp o SMS.':'Indica quando vuoi giocare, da domani ed entro i prossimi 14 giorni. La conferma arriva sempre via WhatsApp o SMS.'));
-  $('m').textContent='';altri();torneo();corsoUI()}
+  $('m').textContent='';altri();torneo();corsoUI();schedaUI()}
 function altri(){var f=rv('formula');$('w-altri').hidden=!(MOD==='lezione'&&f&&f!=='Singola')}
 document.querySelectorAll('input[name=formula]').forEach(function(r){r.onchange=altri});
 function torneo(){var g=rv('garat');if($('w-iscr'))$('w-iscr').hidden=(g!=='Doppio');var dop=!$('w-iscr')||g==='Doppio';$('w-compagno').hidden=!(dop&&rv('iscr')==='Ho già un compagno');var ro=rv('formtorneo')==='Rodeo (tutto in una giornata)';$('w-rodeo').hidden=!ro;var pr=rv('disp')==='date';$('w-gen').hidden=pr;$('w-date').hidden=!pr}
 ['garat','iscr','formtorneo','disp'].forEach(function(n){document.querySelectorAll('input[name='+n+']').forEach(function(r){r.addEventListener('change',torneo)})});
+var SCH_P={"Solo scheda tecnica":{1:50,3:120,6:200,12:350},"Scheda tecnica con lezione e riprese video":{1:100,3:260,6:490,12:900},"Scheda tecnica con lezione privata":{1:80,3:210,6:380,12:680}};
+function schSola(){return MOD==='scheda'&&rv('schopt')==='Solo scheda tecnica'}
+function schedaUI(){if(!$('sch-prezzo'))return;var o=rv('schopt'),n=+rv('schn')||1;$('sch-prezzo').textContent='€ '+SCH_P[o][n];$('sch-desc').textContent=(n===1?'1 scheda':'Pacchetto '+n+' schede')+(o==='Solo scheda tecnica'?'':' · '+(n===1?'1 lezione':n+' lezioni')+' da 60 minuti');
+  if(MOD==='scheda'){$('w-quando').hidden=schSola();$('avviso').innerHTML=schSola()?'Solo scheda: non serve scegliere giorno e orario. Ti contatteremo via WhatsApp o SMS per fissare la valutazione.':'Indica quando vuoi fare la prima lezione, da domani ed entro i prossimi 14 giorni. La conferma arriva sempre via WhatsApp o SMS.'}}
+['schopt','schn'].forEach(function(n){document.querySelectorAll('input[name='+n+']').forEach(function(r){r.addEventListener('change',schedaUI)})});
+function inviaSchedaSola(){
+  if(!v('nome')||!v('cognome')||!v('tel'))return err('Completa nome, cognome e cellulare (serve per la conferma via WhatsApp o SMS).');
+  var o=rv('schopt'),n=+rv('schn')||1,d=[];function add(c,x){if(x)d.push({c:c,v:x})}
+  add('Sport',NOME_SPORT);add('Modulo','Scheda tecnica');add('Opzione',o);add('Quantità',n===1?'1 scheda':'Pacchetto '+n+' schede');add('Prezzo','€ '+SCH_P[o][n]);add('Livello',v('livello'));add('Note',v('note'));
+  var riga={sport:SPORT,modulo:'scheda_sola',nome:v('nome'),cognome:v('cognome'),telefono:v('tel'),giorno:finestra()[0],ora_da:null,ora_a:null,superficie:null,note:v('note')||null,dati:d};
+  var b=$('b');b.disabled=true;b.textContent='Invio in corso…';$('m').textContent='';
+  SSAuth.invia('richieste',riga).then(function(r){b.disabled=false;b.textContent='Invia';
+    if(r.status===401){location.href='Account.html?next=Attivita'+NOME_SPORT+'.html';return}
+    if(!r.ok)return err('Invio non riuscito: riprova tra poco.');
+    $('f').hidden=true;$('ok').hidden=false;
+    $('ok-t').textContent='Abbiamo ricevuto la tua richiesta di scheda tecnica di '+NOME_SPORT.toLowerCase()+' ('+(n===1?'1 scheda':'pacchetto '+n+' schede')+'). Ti contatteremo con un messaggio WhatsApp o SMS al numero '+v('tel')+'.';
+    $('ok').scrollIntoView({block:'center',behavior:'smooth'});
+  }).catch(function(){b.disabled=false;b.textContent='Invia';err('Connessione assente: riprova tra poco.')})
+  return false}
 function err(t){var m=$('m');m.className='msg err';m.textContent=t;m.scrollIntoView({block:'center',behavior:'smooth'});return false}
 function invia(e){e.preventDefault();var w=finestra(),g=v('giorno');
   if(MOD==='torneo')return inviaTorneo(w);
   if(MOD==='corso')return inviaCorso();
+  if(schSola())return inviaSchedaSola();
   if(!g)return err('Scegli il giorno preferito.');
   if(g<w[0]||g>w[1])return err('Il giorno deve essere tra '+fmt(w[0])+' e '+fmt(w[1])+'.');
   if(v('giorno2')&&(v('giorno2')<w[0]||v('giorno2')>w[1]))return err('Anche la seconda scelta deve essere tra '+fmt(w[0])+' e '+fmt(w[1])+'.');
@@ -379,6 +405,7 @@ function invia(e){e.preventDefault();var w=finestra(),g=v('giorno');
   if(MOD==='lezione'){add('Formula',rv('formula'));add('Altri partecipanti',v('altri'))}
   if(MOD==='corso'){add('Corso',v('corso'));add('Partecipante',v('partecipante'))}
   if(MOD==='allenamento'){add('Numero di giocatori',v('ngioc'));add('Su cosa lavorare',v('obiettivo'))}
+  if(MOD==='scheda'){var so=rv('schopt'),sn=+rv('schn')||1;add('Opzione',so);add('Quantità',sn===1?'1 scheda':'Pacchetto '+sn+' schede');add('Prezzo','€ '+SCH_P[so][sn])}
   if(MOD==='partita'){add('Tipo di partita',rv('tipopartita'));add('Giocatori',rv('giocatori'));add('Giocatori già presenti',v('nomigioc'))}
   add('Livello',v('livello'));
   add('Giorno preferito',fmt(g));add('Orario preferito',v('da')+'–'+v('a'));
