@@ -1,3 +1,45 @@
-<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Post social</title>
-<meta http-equiv="refresh" content="0;url=https://script.google.com/macros/s/AKfycbzMVBVIqM5HfbakJo0eysGd6dO4Lcr7O9noQBY45QUMLOeORWmI5l2RiRtIBMkBg_Ew/exec"></head>
-<body style="font-family:sans-serif;text-align:center;padding:40px">Apro la pagina di approvazione…<br><br><a href="https://script.google.com/macros/s/AKfycbzMVBVIqM5HfbakJo0eysGd6dO4Lcr7O9noQBY45QUMLOeORWmI5l2RiRtIBMkBg_Ew/exec">Tocca qui se non si apre</a></body></html>
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post social – approvazione</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#0f1a2c;color:#fff;margin:0;padding:10px}
+h2{text-align:center;margin:8px 0 14px}
+.p{background:#1b2a44;border-radius:10px;padding:12px;margin:0 auto 18px;max-width:560px}
+.p h3{margin:0 0 4px;color:#d4af37;font-size:17px}
+img{width:100%;border-radius:6px;margin:6px 0;display:block}
+.t{white-space:pre-wrap;font-size:15px;line-height:1.4;background:#0f1a2c;padding:10px;border-radius:6px}
+button{width:100%;padding:14px;font-size:17px;border:0;border-radius:8px;margin-top:8px;cursor:pointer}
+.si{background:#2e9d4a;color:#fff}.no{background:#d4af37;color:#000}
+.msg{text-align:center;padding:30px 10px}
+</style></head><body>
+<h2>Post da approvare</h2>
+<div id="lista"><p class="msg">Carico i post…</p></div>
+<script>
+const API = "https://script.google.com/macros/s/AKfycbzMVBVIqM5HfbakJo0eysGd6dO4Lcr7O9noQBY45QUMLOeORWmI5l2RiRtIBMkBg_Ew/exec";
+const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const img = id => id ? '<img loading="lazy" src="https://lh3.googleusercontent.com/d/' + id + '=w1000">' : "";
+function disegna(post){
+  const l = document.getElementById("lista");
+  if (!post.length) { l.innerHTML = '<p class="msg">Nessun post.</p>'; return; }
+  l.innerHTML = post.map(x =>
+    '<div class="p"><h3>' + esc(x.data) + ' · ' + esc(x.ora) + ' · N° ' + esc(x.n) + '</h3><small>' + esc(x.angolo) + '</small>' +
+    (x.q ? img(x.q) + (x.v && x.v !== x.q ? img(x.v) : "") : "<p>⏳ Locandina in preparazione</p>") +
+    '<div class="t">' + esc(x.testo) + '</div>' +
+    '<button id="b' + x.riga + '" class="' + (x.ok ? "si" : "no") + '" onclick="app(' + x.riga + ')">' +
+    (x.ok ? "✅ APPROVATO (tocca per togliere)" : "APPROVA") + '</button></div>').join("");
+}
+function carica(q){
+  return fetch(API + "?json=1" + (q || "")).then(r => r.json());
+}
+function app(n){
+  const b = document.getElementById("b" + n), si = b.className !== "si";
+  b.disabled = true; b.textContent = "…";
+  carica("&riga=" + n + "&v=" + (si ? 1 : 0)).then(() => {
+    b.disabled = false; b.className = si ? "si" : "no";
+    b.textContent = si ? "✅ APPROVATO (tocca per togliere)" : "APPROVA";
+  }).catch(() => { b.disabled = false; b.textContent = "Errore, riprova"; });
+}
+carica().then(disegna).catch(() => {
+  document.getElementById("lista").innerHTML = '<p class="msg">Non riesco a caricare i post. Riprova tra poco.</p>';
+});
+</script></body></html>
