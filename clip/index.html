@@ -47,7 +47,7 @@ function disegna(d){
   l.innerHTML = h + d.clip.map(x =>
     '<div class="p" id="c' + x.id + '"><h3>' + esc(x.nome) + '</h3><small>' + esc(x.data) + '</small>' +
     '<video controls playsinline preload="metadata" src="https://drive.google.com/uc?export=download&id=' + x.id + '" onerror="fallback(this,\'' + x.id + '\')"></video>' +
-    '<a class="pieno" href="https://drive.google.com/file/d/' + x.id + '/view" target="_blank">▶ GUARDA A SCHERMO INTERO</a>' +
+    '<a class="pieno" href="' + linkPieno(x.id) + '" target="_blank">▶ GUARDA A SCHERMO INTERO</a>' +
     '<div class="aiuto">' + esc(x.descr) + '</div>' +
     '<button class="si" onclick="approva(\'' + x.id + '\')">✅ APPROVA E PUBBLICA</button>' +
     '<button class="mod" onclick="apriMod(\'' + x.id + '\')">✏️ MODIFICA</button>' +
@@ -56,6 +56,12 @@ function disegna(d){
     '<button class="mod" onclick="modifica(\'' + x.id + '\')">INVIA MODIFICHE</button></div>' +
     '<button class="no" onclick="scarta(\'' + x.id + '\')">🗑 SCARTA</button>' +
     '<div class="msg" id="r' + x.id + '" hidden></div></div>').join("");
+}
+// Su Android il video si apre nell'app Google Drive (lettore pulito, senza scritte sopra)
+function linkPieno(id){
+  return /Android/i.test(navigator.userAgent)
+    ? 'intent://drive.google.com/file/d/' + id + '/view#Intent;scheme=https;package=com.google.android.apps.docs;S.browser_fallback_url=' + encodeURIComponent('https://drive.google.com/file/d/' + id + '/view') + ';end'
+    : 'https://drive.google.com/file/d/' + id + '/view';
 }
 function fallback(el, id){
   const d = document.createElement("div"); d.className = "v";
