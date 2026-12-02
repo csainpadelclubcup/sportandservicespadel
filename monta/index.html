@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Montaggio video</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#0f1a2c;color:#fff;margin:0;padding:10px}
+h2{text-align:center;margin:8px 0 6px}
+.sub{text-align:center;color:#b8a27e;font-size:14px;margin:0 0 14px}
+.p{background:#1b2a44;border-radius:10px;padding:14px;margin:0 auto 18px;max-width:560px}
+label{display:block;margin:12px 0 4px;color:#d4af37;font-weight:bold}
+input,select,textarea{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border-radius:6px;border:0}
+input[type=file]{background:#fff;color:#000}
+textarea{min-height:100px}
+.aiuto{font-size:13px;color:#c9d2e3;line-height:1.4;margin-top:4px}
+button{width:100%;padding:15px;font-size:17px;border:0;border-radius:8px;margin-top:16px;cursor:pointer;font-weight:bold;background:#2e9d4a;color:#fff}
+button:disabled{opacity:.5}
+.barra{height:12px;background:#0f1a2c;border-radius:6px;overflow:hidden;margin-top:12px}
+.barra div{height:100%;width:0;background:#d4af37;transition:width .3s}
+.msg{text-align:center;margin-top:12px;line-height:1.5}
+a{color:#d4af37}
+</style></head><body>
+<h2>Montaggio video</h2>
+<p class="sub">Carica il video: il montaggio parte da solo e la clip arriva in "Videoclip" da approvare</p>
+<div class="p" id="modulo">
+  <label>Video</label>
+  <input id="video" type="file" accept="video/*">
+  <label>Descrizione</label>
+  <textarea id="descr" placeholder="Lamberto Grutter, maglia rossa, diritto a rimbalzo, 0:12-0:18, 0:45-0:52"></textarea>
+  <div class="aiuto">Allievo, colore della maglia, colpo (diventa il titolo), poi i secondi del video da usare. Se non scrivi i secondi, il montatore sceglie i momenti con più movimento.</div>
+  <label>Durata clip</label>
+  <select id="durata"><option>15 secondi</option><option selected>30 secondi</option><option>45 secondi</option><option>1 minuto</option></select>
+  <label>Modello</label>
+  <select id="modello"><option>Spot</option><option>Cinema</option><option>Glitch</option><option>Ralenti</option><option>Schermo diviso</option><option>Tutti (prova)</option></select>
+  <label>Musica (facoltativa)</label>
+  <input id="musica" type="file" accept="audio/*">
+  <div class="aiuto">Solo musica tua o libera da diritti. Se la lasci vuota uso la musica del modello.</div>
+  <button id="vai" onclick="vai()">CARICA E MONTA</button>
+  <div class="barra" id="barra" hidden><div></div></div>
+  <div class="msg" id="msg"></div>
+</div>
+<script>
+const API = "https://script.google.com/macros/s/AKfycbyrmC3Ii-s7F_DikrLKGXK_ALqmWne2A2zSSckzUWvrOTTlKIVxFLC7ZGI5GBnnPpv7XA/exec";
+const $ = id => document.getElementById(id);
+const pw = () => { try { return localStorage.getItem("planner_pw") || ""; } catch(e){ return ""; } };
+const salvaPw = p => { try { localStorage.setItem("planner_pw", p); } catch(e){} };
+const msg = t => { $("msg").innerHTML = t; };
+function chiama(q){
+  return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(Object.assign({}, q, { pw: pw() })) }).then(r => r.json());
+}
+async function carica(file, musica, quota, base){
+  const s = await chiama({ op: "carica", nome: file.name, tipo: file.type || (musica ? "audio/mpeg" : "video/mp4"), dimensione: file.size, musica: musica ? 1 : 0 });
+  if (s.errore === "password") { const p = prompt("Password del Planner"); if (!p) throw new Error("password mancante"); salvaPw(p); return carica(file, musica, quota, base); }
+  if (!s.url) throw new Error(s.errore || "caricamento non avviato");
+  const PEZZO = 8 * 1024 * 1024;
+  let inizio = 0;
+  while (true) {
+    const fine = Math.min(inizio + PEZZO, file.size);
+    let r, tentativi = 0;
+    while (true) {
+      try {
+        r = await fetch(s.url, { method: "PUT", headers: { "Content-Range": "bytes " + inizio + "-" + (fine - 1) + "/" + file.size }, body: file.slice(inizio, fine) });
+        break;
+      } catch (e) { if (++tentativi > 3) throw new Error("connessione persa durante il caricamento"); await new Promise(z => setTimeout(z, 2000)); }
+    }
+    $("barra").firstElementChild.style.width = (base + quota * fine / file.size) + "%";
+    if (r.status === 200 || r.status === 201) return (await r.json()).id;
+    if (r.status !== 308) throw new Error("caricamento non riuscito (" + r.status + ")");
+    const rg = r.headers.get("Range");
+    inizio = rg ? parseInt(rg.split("-")[1], 10) + 1 : fine;
+  }
+}
+async function vai(){
+  const v = $("video").files[0], m = $("musica").files[0];
+  if (!v) { msg("Scegli il video."); return; }
+  if (!$("descr").value.trim()) { msg("Scrivi la descrizione."); return; }
+  $("vai").disabled = true; $("barra").hidden = false;
+  try {
+    msg("Carico il video… non chiudere la pagina.");
+    const idVideo = await carica(v, false, m ? 90 : 100, 0);
+    let idMusica = "";
+    if (m) { msg("Carico la musica…"); idMusica = await carica(m, true, 10, 90); }
+    msg("Avvio il montaggio…");
+    const d = await chiama({ op: "monta", id: idVideo, musica: idMusica, descr: $("descr").value.trim(), durata: $("durata").value, modello: $("modello").value });
+    if (!d.ok) throw new Error(d.errore || "montaggio non avviato");
+    msg("✅ Video caricato, montaggio partito (" + d.stato + ").<br>Tra pochi minuti la clip è in <a href='/clip/'>Videoclip</a> da approvare.<br><br><a href='#' onclick='location.reload()'>Carica un altro video</a>");
+    $("modulo").querySelectorAll("input,select,textarea,button").forEach(e => e.disabled = true);
+  } catch (e) {
+    msg("❌ " + e.message + ". Riprova."); $("vai").disabled = false;
+  }
+}
+</script></body></html>
