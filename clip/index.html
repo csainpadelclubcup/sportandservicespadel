@@ -11,6 +11,9 @@ h2{text-align:center;margin:8px 0 6px}
 .p small{color:#c9d2e3}
 .v{position:relative;padding-top:56.25%;margin:8px 0;border-radius:6px;overflow:hidden;background:#000}
 .v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tel{position:relative;display:block;margin:8px 0;border-radius:6px;overflow:hidden;background:#000}
+.tel img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.tel span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:70px;height:70px;border-radius:50%;background:rgba(15,26,44,.75);border:3px solid #d4af37;color:#d4af37;font-size:30px;display:flex;align-items:center;justify-content:center}
 .pieno{display:block;text-align:center;padding:12px;margin:4px 0 8px;border:2px solid #d4af37;border-radius:8px;color:#d4af37;text-decoration:none;font-weight:bold}
 video{width:100%;aspect-ratio:16/9;background:#000;border-radius:6px;margin:8px 0;display:block}
 button{width:100%;padding:14px;font-size:17px;border:0;border-radius:8px;margin-top:8px;cursor:pointer;font-weight:bold}
@@ -26,6 +29,7 @@ input{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border-radius
 <div id="lista"><p class="msg">Carico le clip…</p></div>
 <script>
 const API = "https://script.google.com/macros/s/AKfycbyrmC3Ii-s7F_DikrLKGXK_ALqmWne2A2zSSckzUWvrOTTlKIVxFLC7ZGI5GBnnPpv7XA/exec";
+const TELEFONO = /Android.*Mobile|iPhone|iPod/i.test(navigator.userAgent) || (window.matchMedia && matchMedia("(max-width: 600px)").matches);
 const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const pw = () => { try { return localStorage.getItem("planner_pw") || ""; } catch(e){ return ""; } };
 const salvaPw = p => { try { localStorage.setItem("planner_pw", p); } catch(e){} };
@@ -46,8 +50,9 @@ function disegna(d){
   if (!d.clip.length) { l.innerHTML = h + '<p class="msg">Nessuna clip da approvare.</p>'; return; }
   l.innerHTML = h + d.clip.map(x =>
     '<div class="p" id="c' + x.id + '"><h3>' + esc(x.nome) + '</h3><small>' + esc(x.data) + '</small>' +
-    '<video controls playsinline preload="metadata" src="https://drive.google.com/uc?export=download&id=' + x.id + '" onerror="fallback(this,\'' + x.id + '\')"></video>' +
-    '<a class="pieno" href="' + linkPieno(x.id) + '" target="_blank">▶ GUARDA A SCHERMO INTERO</a>' +
+    (TELEFONO
+      ? '<a class="tel" href="' + linkPieno(x.id) + '" target="_blank"><img src="https://drive.google.com/thumbnail?id=' + x.id + '&sz=w800" alt=""><span>▶</span></a><div class="aiuto" style="text-align:center">Smartphone: tocca l\'immagine per guardare il video a schermo intero</div>'
+      : '<div class="v"><iframe src="https://drive.google.com/file/d/' + x.id + '/preview" allow="autoplay" allowfullscreen loading="lazy"></iframe></div>') +
     '<div class="aiuto">' + esc(x.descr) + '</div>' +
     '<button class="si" onclick="approva(\'' + x.id + '\')">✅ APPROVA E PUBBLICA</button>' +
     '<button class="mod" onclick="apriMod(\'' + x.id + '\')">✏️ MODIFICA</button>' +
@@ -70,7 +75,7 @@ function fallback(el, id){
 }
 function esito(id, testo){
   const c = document.getElementById("c" + id);
-  c.querySelectorAll("button,.v,video,textarea,.pieno").forEach(e => e.remove());
+  c.querySelectorAll("button,.v,.tel,textarea").forEach(e => e.remove());
   const r = document.getElementById("r" + id); r.hidden = false; r.innerHTML = testo;
 }
 function attendi(id){ document.querySelectorAll("#c" + id + " button").forEach(b => { b.disabled = true; }); }
