@@ -62,11 +62,9 @@ function disegna(d){
     '<button class="no" onclick="scarta(\'' + x.id + '\')">🗑 SCARTA</button>' +
     '<div class="msg" id="r' + x.id + '" hidden></div></div>').join("");
 }
-// Su Android il video si apre nell'app Google Drive (lettore pulito, senza scritte sopra)
+// Smartphone: il video si apre a tutta pagina nel lettore Drive del browser, con l'account sportandservices
 function linkPieno(id){
-  return /Android/i.test(navigator.userAgent)
-    ? 'intent://drive.google.com/file/d/' + id + '/view#Intent;scheme=https;package=com.google.android.apps.docs;S.browser_fallback_url=' + encodeURIComponent('https://drive.google.com/file/d/' + id + '/view?authuser=sportandservices@gmail.com') + ';end'
-    : 'https://drive.google.com/file/d/' + id + '/view?authuser=sportandservices%40gmail.com';
+  return 'https://drive.google.com/file/d/' + id + '/preview?authuser=sportandservices%40gmail.com';
 }
 function fallback(el, id){
   const d = document.createElement("div"); d.className = "v";
