@@ -22,6 +22,8 @@ a{color:#d4af37}
 <h2>Montaggio video</h2>
 <p class="sub">Carica il video: il montaggio parte da solo e la clip arriva in "Videoclip" da approvare</p>
 <div class="p" id="modulo">
+  <label>Sport</label>
+  <select id="sport"><option>Padel</option><option>Tennis</option></select>
   <label>Video</label>
   <input id="video" type="file" accept="video/*">
   <label>Descrizione</label>
@@ -81,7 +83,7 @@ async function vai(){
     let idMusica = "";
     if (m) { msg("Carico la musica…"); idMusica = await carica(m, true, 10, 90); }
     msg("Avvio il montaggio…");
-    const d = await chiama({ op: "monta", id: idVideo, musica: idMusica, descr: $("descr").value.trim(), durata: $("durata").value, modello: $("modello").value });
+    const d = await chiama({ op: "monta", id: idVideo, musica: idMusica, descr: $("descr").value.trim(), durata: $("durata").value, modello: $("modello").value, sport: $("sport").value });
     if (!d.ok) throw new Error(d.errore || "montaggio non avviato");
     msg("✅ Video caricato, montaggio partito (" + d.stato + ").<br>Tra pochi minuti la clip è in <a href='/clip/'>Videoclip</a> da approvare.<br><br><a href='#' onclick='location.reload()'>Carica un altro video</a>");
     $("modulo").querySelectorAll("input,select,textarea,button").forEach(e => e.disabled = true);
