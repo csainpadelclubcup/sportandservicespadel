@@ -52,7 +52,7 @@ function disegna(d){
     '<div class="p" id="c' + x.id + '"><h3>' + esc(x.nome) + '</h3><small>' + esc(x.data) + '</small>' +
     (TELEFONO
       ? '<a class="tel" href="' + linkPieno(x.id) + '" target="_blank"><img src="https://drive.google.com/thumbnail?id=' + x.id + '&sz=w800" alt=""><span>▶</span></a><div class="aiuto" style="text-align:center">Smartphone: tocca l\'immagine per guardare il video a schermo intero</div>'
-      : '<div class="v"><iframe src="https://drive.google.com/file/d/' + x.id + '/preview" allow="autoplay" allowfullscreen loading="lazy"></iframe></div>') +
+      : '<div class="v"><iframe src="https://drive.google.com/file/d/' + x.id + '/preview?authuser=sportandservices%40gmail.com" allow="autoplay" allowfullscreen loading="lazy"></iframe></div>') +
     '<div class="aiuto">' + esc(x.descr) + '</div>' +
     '<button class="si" onclick="approva(\'' + x.id + '\')">✅ APPROVA E PUBBLICA</button>' +
     '<button class="mod" onclick="apriMod(\'' + x.id + '\')">✏️ MODIFICA</button>' +
@@ -65,12 +65,12 @@ function disegna(d){
 // Su Android il video si apre nell'app Google Drive (lettore pulito, senza scritte sopra)
 function linkPieno(id){
   return /Android/i.test(navigator.userAgent)
-    ? 'intent://drive.google.com/file/d/' + id + '/view#Intent;scheme=https;package=com.google.android.apps.docs;S.browser_fallback_url=' + encodeURIComponent('https://drive.google.com/file/d/' + id + '/view') + ';end'
-    : 'https://drive.google.com/file/d/' + id + '/view';
+    ? 'intent://drive.google.com/file/d/' + id + '/view#Intent;scheme=https;package=com.google.android.apps.docs;S.browser_fallback_url=' + encodeURIComponent('https://drive.google.com/file/d/' + id + '/view?authuser=sportandservices@gmail.com') + ';end'
+    : 'https://drive.google.com/file/d/' + id + '/view?authuser=sportandservices%40gmail.com';
 }
 function fallback(el, id){
   const d = document.createElement("div"); d.className = "v";
-  d.innerHTML = '<iframe src="https://drive.google.com/file/d/' + id + '/preview" allowfullscreen></iframe>';
+  d.innerHTML = '<iframe src="https://drive.google.com/file/d/' + id + '/preview?authuser=sportandservices%40gmail.com" allowfullscreen></iframe>';
   el.replaceWith(d);
 }
 function esito(id, testo){
