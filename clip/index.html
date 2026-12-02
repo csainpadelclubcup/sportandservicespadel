@@ -1,0 +1,86 @@
+<!DOCTYPE html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Videoclip – approvazione</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#0f1a2c;color:#fff;margin:0;padding:10px}
+h2{text-align:center;margin:8px 0 6px}
+.sub{text-align:center;color:#b8a27e;font-size:14px;margin:0 0 14px}
+.p{background:#1b2a44;border-radius:10px;padding:12px;margin:0 auto 18px;max-width:560px}
+.p h3{margin:0 0 4px;color:#d4af37;font-size:17px}
+.p small{color:#c9d2e3}
+.v{position:relative;padding-top:56.25%;margin:8px 0;border-radius:6px;overflow:hidden;background:#000}
+.v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+button{width:100%;padding:14px;font-size:17px;border:0;border-radius:8px;margin-top:8px;cursor:pointer;font-weight:bold}
+.si{background:#2e9d4a;color:#fff}.mod{background:#d4af37;color:#000}.no{background:#3a4a66;color:#fff}
+textarea{width:100%;box-sizing:border-box;min-height:110px;margin-top:8px;padding:10px;font-size:15px;border-radius:6px;border:0}
+.aiuto{font-size:13px;color:#c9d2e3;line-height:1.4;margin-top:6px}
+.msg{text-align:center;padding:24px 10px}
+.corso{max-width:560px;margin:0 auto 16px;background:#16233a;border-radius:10px;padding:10px 12px;font-size:14px;color:#c9d2e3}
+input{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border-radius:6px;border:0;margin-top:8px}
+</style></head><body>
+<h2>Videoclip da approvare</h2>
+<p class="sub">APPROVA = pubblica su YouTube · MODIFICA = rifà la clip con le tue correzioni</p>
+<div id="lista"><p class="msg">Carico le clip…</p></div>
+<script>
+const API = "https://script.google.com/macros/s/AKfycbyrmC3Ii-s7F_DikrLKGXK_ALqmWne2A2zSSckzUWvrOTTlKIVxFLC7ZGI5GBnnPpv7XA/exec";
+const esc = s => String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const pw = () => { try { return localStorage.getItem("planner_pw") || ""; } catch(e){ return ""; } };
+const salvaPw = p => { try { localStorage.setItem("planner_pw", p); } catch(e){} };
+function chiama(q){
+  return fetch(API, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(Object.assign({}, q || {}, { pw: pw() })) }).then(r => r.json());
+}
+function chiediPw(){
+  document.getElementById("lista").innerHTML = '<div class="p"><h3>Password del Planner</h3>' +
+    '<input id="pw" type="password" autocomplete="current-password"><button class="si" onclick="entra()">ENTRA</button></div>';
+}
+function entra(){ salvaPw(document.getElementById("pw").value); carica(); }
+function disegna(d){
+  const l = document.getElementById("lista");
+  if (d.errore === "password") return chiediPw();
+  if (d.errore) { l.innerHTML = '<p class="msg">Errore: ' + esc(d.errore) + '</p>'; return; }
+  let h = d.corso && d.corso.length ? '<div class="corso">⏳ In montaggio: ' + d.corso.map(esc).join(" · ") + '</div>' : "";
+  if (!d.clip.length) { l.innerHTML = h + '<p class="msg">Nessuna clip da approvare.</p>'; return; }
+  l.innerHTML = h + d.clip.map(x =>
+    '<div class="p" id="c' + x.id + '"><h3>' + esc(x.nome) + '</h3><small>' + esc(x.data) + '</small>' +
+    '<div class="v"><iframe src="https://drive.google.com/file/d/' + x.id + '/preview" allow="autoplay" allowfullscreen loading="lazy"></iframe></div>' +
+    '<div class="aiuto">' + esc(x.descr) + '</div>' +
+    '<button class="si" onclick="approva(\'' + x.id + '\')">✅ APPROVA E PUBBLICA</button>' +
+    '<button class="mod" onclick="apriMod(\'' + x.id + '\')">✏️ MODIFICA</button>' +
+    '<div id="m' + x.id + '" hidden><textarea id="t' + x.id + '" placeholder="Esempio: titolo: IL ROVESCIO, slide 2: LA PREPARAZIONE, togli slide 4, fermo 0:21"></textarea>' +
+    '<div class="aiuto">Scrivi: <b>slide N: TESTO</b> per cambiare una scritta · <b>togli slide N</b> · <b>fermo M:SS</b> per un fermo immagine (minuto della clip) · <b>titolo: …</b> per la copertina · secondi del video originale (es. 0:40-0:55) per scegliere altri pezzi.</div>' +
+    '<button class="mod" onclick="modifica(\'' + x.id + '\')">INVIA MODIFICHE</button></div>' +
+    '<button class="no" onclick="scarta(\'' + x.id + '\')">🗑 SCARTA</button>' +
+    '<div class="msg" id="r' + x.id + '" hidden></div></div>').join("");
+}
+function esito(id, testo){
+  const c = document.getElementById("c" + id);
+  c.querySelectorAll("button,.v,textarea").forEach(e => e.remove());
+  const r = document.getElementById("r" + id); r.hidden = false; r.innerHTML = testo;
+}
+function attendi(id){ document.querySelectorAll("#c" + id + " button").forEach(b => { b.disabled = true; }); }
+function approva(id){
+  attendi(id); esito(id, "Pubblico su YouTube… (può richiedere un minuto)");
+  chiama({ op: "approva", id }).then(d => esito(id, d.ok ? '✅ Pubblicata: <a style="color:#d4af37" href="' + d.youtube + '" target="_blank">' + d.youtube + '</a>' : "Errore: " + esc(d.errore)))
+    .catch(() => esito(id, "Errore di collegamento, riprova."));
+}
+function apriMod(id){ const m = document.getElementById("m" + id); m.hidden = !m.hidden; }
+function modifica(id){
+  const t = document.getElementById("t" + id).value.trim(); if (!t) return;
+  attendi(id);
+  chiama({ op: "modifica", id, testo: t }).then(d => esito(id, d.ok ? "✏️ Inviata al montaggio: la nuova versione arriva qui tra pochi minuti." : "Errore: " + esc(d.errore)))
+    .catch(() => esito(id, "Errore di collegamento, riprova."));
+}
+function scarta(id){
+  if (!confirm("Scartare questa clip?")) return;
+  attendi(id);
+  chiama({ op: "scarta", id }).then(d => esito(id, d.ok ? "🗑 Scartata." : "Errore: " + esc(d.errore)))
+    .catch(() => esito(id, "Errore di collegamento, riprova."));
+}
+function carica(){
+  document.getElementById("lista").innerHTML = '<p class="msg">Carico le clip…</p>';
+  chiama({}).then(disegna).catch(() => { document.getElementById("lista").innerHTML = '<p class="msg">Non riesco a caricare le clip. Riprova tra poco.</p>'; });
+}
+carica();
+</script></body></html>

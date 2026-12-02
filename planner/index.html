@@ -1225,6 +1225,7 @@ ICONE.schede = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strok
 const TILE = [["planner","Planner","14 giorni, giorno e settimana"],["giocatori","Giocatori allenamento","Nome, livello, circolo"],["allievi","Allievi","Padel e tennis, contatti e livello"],["promozioni","Promozioni","<em>Promozioni per corsi - lezioni - clinic e tornei</em>"],["allenamenti","Richieste","<em>Richieste di disponibilità ed allenamento</em>"],["schede","Schede tecniche","Anagrafica e schede tennis/padel"]];
 // Pagina approvazione post: è sul sito (/post), così non risente dei due account Google sul telefono
 function apriPost(){ window.open("/post/", "_blank"); }
+function apriClip(){ window.open("/clip/", "_blank"); }
 async function vistaHome(refresh){
   const v = $("#view"); v.classList.add("home");
   const t = oggi();
@@ -1232,6 +1233,9 @@ async function vistaHome(refresh){
     '<button class="tile" onclick="apriPost()">'+
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12l3 3 5-6"/></svg>'+
     '<b>Post social</b><small>Guarda e approva i post Facebook e Instagram</small></button>'+
+    '<button class="tile" onclick="apriClip()">'+
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="5" width="15" height="14" rx="2"/><path d="M17 10l5-3v10l-5-3z"/></svg>'+
+    '<b>Videoclip</b><small>Guarda, approva o modifica le clip per YouTube</small></button>'+
     '<button class="tile" onclick="window.open(\'https://www.facebook.com/sportandservicespadel\',\'_blank\')">'+
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 3h-2.5A3.5 3.5 0 009 6.5V10H6.5v3.5H9V21h3.5v-7.5H15l.5-3.5h-3V7a1 1 0 011-1H15z"/></svg>'+
     '<b>Facebook</b><small>Apri la Pagina Sport &amp; Services Padel</small></button>'+
