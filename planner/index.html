@@ -792,7 +792,14 @@ function schPersona(msg){
   const r = p.r, schede = schDi(schUI.pid);
   const righe = [["Data di nascita",4],["Luogo di nascita",5],["Codice fiscale",6],["Indirizzo",7],["Telefono",8],["Email",9]];
   let h = (msg?'<p class="msg ok">'+esc(msg)+'</p>':'')+'<div class="bar"><button class="btn sec" id="indietro">‹ Elenco</button><h2 style="margin-right:auto">'+esc(cc(r,1)+" "+cc(r,2))+'</h2><button class="btn sec" id="modAn">Modifica dati anagrafici</button></div>'+
-    '<details style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:600;color:var(--navy)">Dati anagrafici</summary><div class="tbl"><table><tbody>'+righe.map(([l,i])=>'<tr><th style="width:40%">'+l+'</th><td>'+esc(cc(r,i))+'</td></tr>').join("")+'</tbody></table></div></details>'+
+    '<details style="margin-bottom:12px"><summary style="cursor:pointer;font-weight:600;color:var(--navy)">Dati anagrafici</summary><form class="form" id="frmAn" style="margin-top:8px">'+
+      AN_STEPS.flatMap(x=>x.f).map(([lab,col,tipo])=>{
+        const id = "pa"+col, val = cc(r,col);
+        if (tipo==="sesso") return '<label for="'+id+'">'+lab+'<select id="'+id+'"><option value=""></option><option'+(val==="M"?' selected':'')+'>M</option><option'+(val==="F"?' selected':'')+'>F</option></select></label>';
+        if (tipo==="date") return '<label for="'+id+'">'+lab+'<input id="'+id+'" type="date" value="'+dmyToIso(val)+'"></label>';
+        return '<label for="'+id+'"'+(lab==="Indirizzo"||lab==="Note"?' class="full"':'')+'>'+lab+'<input id="'+id+'" value="'+esc(val)+'"'+(tipo==="email"?' type="email"':tipo==="tel"?' inputmode="tel"':'')+'></label>';
+      }).join("")+
+      '<div class="azioni"><button class="btn" type="submit">Salva dati anagrafici</button></div><p class="full msg err" id="paErr" hidden></p></form></details>'+
     '<h3 style="margin:18px 0 8px">Schede tecniche</h3><div class="bar">';
   ["Tennis","Padel"].forEach(sp=>{
     const s = schede.find(x=>cc(x.r,3)===sp);
@@ -801,6 +808,15 @@ function schPersona(msg){
   h += '</div><p class="hint">La scheda si compila a passi: dati, tecnica, atletica, tattica, mentale, valutazioni finali, documenti. Ogni passo viene salvato subito nel database.</p>';
   v.innerHTML = h;
   $("#indietro").onclick = ()=>{ schUI.v="lista"; vistaSchede(); };
+  $("#frmAn").onsubmit = async e=>{
+    e.preventDefault();
+    const d = Array.from({length:12},(_,i)=>cc(r,i)), err = $("#paErr"), bt = $("#frmAn button[type=submit]");
+    AN_STEPS.flatMap(x=>x.f).forEach(([lab,col,tipo])=>{ const el = $("#pa"+col); if (el) d[col] = tipo==="date" ? isoToDmy(el.value) : el.value.trim(); });
+    if (!d[1] || !d[2]){ err.hidden=false; err.textContent="Scrivi cognome e nome."; return; }
+    bt.disabled=true; bt.textContent="Salvo…";
+    try{ schUI.draft = d; await schSalvaAn(); schUI.v="persona"; schPersona("Dati anagrafici salvati."); }
+    catch(x){ err.hidden=false; err.textContent=errore(x); bt.disabled=false; bt.textContent="Salva dati anagrafici"; }
+  };
   $("#modAn").onclick = ()=>{ schUI = {v:"wizAn", pid:schUI.pid, sid:null, step:0, draft:Array.from({length:12},(_,i)=>cc(r,i)), q:schUI.q}; vistaSchede(); };
   v.querySelectorAll("[data-sc]").forEach(b=>b.onclick=()=>{ schUI.v="wizSc"; schUI.sid=b.dataset.sc; schUI.step=0; vistaSchede(); });
   v.querySelectorAll("[data-new]").forEach(b=>b.onclick=()=>schNuovaScheda(schUI.pid, b.dataset.new, b));
